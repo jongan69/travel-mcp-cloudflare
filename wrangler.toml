@@ -1,0 +1,5 @@
+name = "travel-mcp-typescript"
+main = "src/index.ts"
+compatibility_date = "2026-07-05"
+
+compatibility_flags = ["nodejs_compat"]

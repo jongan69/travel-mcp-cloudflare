@@ -1,0 +1,16 @@
+__pycache__/
+.env
+.dev.vars
+.wrangler/
+node_modules/
+.venv/
+.DS_Store
+.idea/
+.vscode/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+data/
+._*
+venv/
+html/

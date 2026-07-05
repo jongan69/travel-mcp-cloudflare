@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext"],
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "resolveJsonModule": true,
+    "types": ["@cloudflare/workers-types/2023-07-01", "node"],
+    "skipLibCheck": true,
+    "noEmit": true
+  }
+}
