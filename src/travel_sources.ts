@@ -1,3 +1,5 @@
+import { decodeEntities } from "./html-entities";
+
 type FlightSeat = "economy" | "premium-economy" | "business" | "first";
 type FlightTrip = "round-trip" | "one-way" | "multi-city";
 type HotelRoomType = "standard" | "deluxe" | "suite" | "executive";
@@ -627,17 +629,6 @@ function toBase64(bytes: Uint8Array): string {
     out += hasC ? "=" : chars[n & 63];
   }
   return out;
-}
-
-function decodeEntities(value: string): string {
-  return value
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&#x27;/g, "'");
 }
 
 function compact(value: string): string {
