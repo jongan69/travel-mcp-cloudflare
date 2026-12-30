@@ -1,35 +1,34 @@
 # Travel MCP Cloudflare Worker
 
-A free, Cloudflare-hosted travel MCP server for flights, hotels, and Airbnb-style stays.
+Run a Cloudflare Worker locally to search flights, hotels and stays through MCP or JSON endpoints.
 
-Live MCP endpoint:
+## Local setup
 
-```text
-https://travel-mcp-typescript.jonathang132298.workers.dev/mcp
-```
-
-Health endpoint:
-
-```text
-https://travel-mcp-typescript.jonathang132298.workers.dev/health
-```
-
-## Use The Deployed MCP
-
-Codex remote MCP setup:
+Use Bun 1.3.14 and Node.js 22. From the repository root, install the locked dependencies, check the TypeScript sources and run the offline entity-decoding test.
 
 ```bash
-codex mcp add travel --url https://travel-mcp-typescript.jonathang132298.workers.dev/mcp
+bun install --frozen-lockfile
+bun run typecheck
+bun run test
+bun run dev
+```
+
+Keep the local server running. In another terminal, check `http://127.0.0.1:8787/health`. The MCP endpoint is `http://127.0.0.1:8787/mcp`. Searches can send requests to third-party services even when the Worker runs locally.
+
+## Connect a client
+
+```bash
+codex mcp add travel --url http://127.0.0.1:8787/mcp
 codex mcp get travel
 ```
 
-Generic MCP client config:
+For a client that uses a JSON configuration, set the server URL as follows.
 
 ```json
 {
   "mcpServers": {
     "travel": {
-      "url": "https://travel-mcp-typescript.jonathang132298.workers.dev/mcp"
+      "url": "http://127.0.0.1:8787/mcp"
     }
   }
 }
@@ -53,7 +52,7 @@ Airbnb IDs must stay strings. They are larger than JavaScript's safe integer ran
 Initialize:
 
 ```bash
-curl -sS -X POST https://travel-mcp-typescript.jonathang132298.workers.dev/mcp \
+curl -sS -X POST http://127.0.0.1:8787/mcp \
   -H "content-type: application/json" \
   -H "accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl","version":"0.1.0"}}}'
@@ -62,19 +61,10 @@ curl -sS -X POST https://travel-mcp-typescript.jonathang132298.workers.dev/mcp \
 List tools:
 
 ```bash
-curl -sS -X POST https://travel-mcp-typescript.jonathang132298.workers.dev/mcp \
+curl -sS -X POST http://127.0.0.1:8787/mcp \
   -H "content-type: application/json" \
   -H "accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
-```
-
-Search Airbnb:
-
-```bash
-curl -sS -X POST https://travel-mcp-typescript.jonathang132298.workers.dev/mcp \
-  -H "content-type: application/json" \
-  -H "accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_airbnbs","arguments":{"check_in":"2026-08-01","check_out":"2026-08-03","ne_lat":40.83,"ne_long":-73.93,"sw_lat":40.70,"sw_long":-74.02,"limit":1}}}'
 ```
 
 ## REST Endpoints
@@ -98,35 +88,6 @@ The Worker also keeps direct JSON endpoints for simple testing and integrations:
 - No paid API keys are required.
 - `/itinerary` is intentionally unsupported until there is a real free source. It does not return synthetic fallback data.
 
-## Local Development
+## Build and deployment
 
-```bash
-npm install
-npm run dev
-```
-
-Local MCP endpoint:
-
-```text
-http://127.0.0.1:8787/mcp
-```
-
-Typecheck:
-
-```bash
-npm run typecheck
-```
-
-Deploy:
-
-```bash
-npm run deploy
-```
-
-The deployed Worker is configured by `wrangler.toml`:
-
-```toml
-name = "travel-mcp-typescript"
-```
-
-Changing that name will change the deployed `workers.dev` URL.
+To bundle locally without publishing, run `bunx --no-install wrangler deploy --dry-run`. The entry point is [src/index.ts](src/index.ts). Review [wrangler.toml](wrangler.toml) before using the separate `bun run deploy` command, which publishes to your Cloudflare account. For a remote client, use the URL of your own deployment with the `/mcp` path.
